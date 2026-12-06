@@ -88,6 +88,9 @@ export default [
     role: ["Super Admin", "Admin"],
     route: "incomming_payments",
   },
+
+
+
   // {
   //   title: "Payments",
   //   icon: "DollarSignIcon",
@@ -129,5 +132,21 @@ export default [
     icon: "FileIcon",
     role: ["Super Admin", "Admin", "Staff"],
     route: "checkbook",
+  },
+
+   {
+    title: "Fish Mow",
+    icon: "FileIcon",
+    role: ["Super Admin", "Admin", "Staff"],
+    children: [
+      {
+        title: "Raw Fish Mow",
+        route: "fishmow",
+      },
+      {
+        title: "Dry Fish Mow",
+        route: "dryfishmow",
+      },
+    ],
   },
 ];

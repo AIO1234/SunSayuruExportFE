@@ -14,6 +14,40 @@ export default [
           },
         ],
       },
+  },
+    {
+      path: "/fishmow",
+      name: "fishmow",
+      component: () => import("@/views/FishMowManagement/index.vue"),
+      meta: {
+        authReuire: true,
+        role: ["Super Admin", "Admin", "Staff"],
+        pageTitle: "Manage Raw Fish Mow",
+        breadcrumb: [
+          {
+            text: "Fish Mow",
+            active: true,
+          },
+        ],
+      },
     },
+{
+      path: "/dryfishmow",
+      name: "dryfishmow",
+      component: () => import("@/views/FishMowManagement/dryfishmow.vue"),
+      meta: {
+        authReuire: true,
+        role: ["Super Admin", "Admin"],
+        pageTitle: "Manage Dry Fish Mow",
+        breadcrumb: [
+          {
+            text: "Dry Fish Mow",
+            active: true,
+          },
+        ],
+      },
+    },
+
+    
   ];
   
