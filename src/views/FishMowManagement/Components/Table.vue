@@ -26,6 +26,7 @@
     <b-modal
       id="fish-mow-edit-modal"
       v-model="isEditOpen"
+      size="lg"
       hide-footer
       scrollable
       title="Edit Fish Mow"
