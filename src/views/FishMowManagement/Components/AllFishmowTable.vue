@@ -147,7 +147,7 @@ export default {
         },
         {
           key: 'weight',
-          label: 'Weight(g)',
+          label: 'Raw Weight(g)',
           sortable: true,
         },
         {
