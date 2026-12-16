@@ -26,6 +26,7 @@
     <b-modal
       id="fish-mow-edit-modal"
       v-model="isEditOpen"
+      size="lg"
       hide-footer
       scrollable
       title="Edit Fish Mow"
@@ -93,7 +94,7 @@ export default {
         },
         {
           key: "full_fish_weight",
-          label: "Full Fish Weight(g)",
+          label: "Full Fish Weight(Kg)",
           sortable: true,
         },
         {
@@ -124,7 +125,7 @@ export default {
         },
         {
           key: "unit_price",
-          label: "Price",
+          label: "Fish Mow Price",
           sortable: true,
         },
         {
