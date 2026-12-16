@@ -42,8 +42,8 @@
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
-              <b-form-group label="Full Fish Weight (g)" label-class="form_label_class">
-                <b-form-input v-model.number="product.fields.full_fish_weight" type="number" min="0" max="99999999" step="1" placeholder="Optional" />
+              <b-form-group label="Full Fish Weight (Kg)" label-class="form_label_class">
+                <b-form-input v-model.number="product.fields.full_fish_weight" type="number" min="0" max="99999999" step="0.01" placeholder="Optional" />
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
@@ -63,7 +63,7 @@
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
-              <b-form-group label="Weight(g)*" label-class="form_label_class">
+              <b-form-group label="Fish Mow Weight(g)*" label-class="form_label_class">
                 <validation-provider :vid="`weight-${product.key}`" name="Weight" rules="required|integer" v-slot="{ errors }">
                   <b-form-input v-model.number="product.fields.weight" type="number" min="0" max="99999999" step="1" placeholder="Enter weight" />
                   <span class="text-danger">{{ errors[0] }}</span>
@@ -90,7 +90,7 @@
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
-              <b-form-group label="Unit Price*" label-class="form_label_class">
+              <b-form-group label="Fish Mow Unit Price*" label-class="form_label_class">
                 <validation-provider :vid="`unit-price-${product.key}`" name="Unit Price" rules="required" v-slot="{ errors }">
                   <b-form-input v-model="product.fields.unit_price" type="number" min="0" step="any" placeholder="Enter unit price" />
                   <span class="text-danger">{{ errors[0] }}</span>
@@ -99,14 +99,11 @@
             </b-col>
             <b-col md="6" class="mb-1">
               <b-form-group
-                :label="product.requiresQuality ? 'Quality*' : 'Quality'"
+                label="Quality"
                 :label-for="`fish-mow-quality-${product.key}`"
                 label-class="form_label_class"
               >
-                <validation-provider :vid="`quality-${product.key}`" name="Quality" :rules="product.requiresQuality ? 'required' : ''" v-slot="{ errors }">
-                  <b-form-select :id="`fish-mow-quality-${product.key}`" v-model="product.fields.quality" :options="qualities" />
-                  <span class="text-danger">{{ errors[0] }}</span>
-                </validation-provider>
+                <b-form-select :id="`fish-mow-quality-${product.key}`" v-model="product.fields.quality" :options="qualities" />
               </b-form-group>
             </b-col>
           </b-row>
@@ -197,7 +194,9 @@ function createProduct(key, record) {
     });
   }
 
-  return { key, fields, requiresQuality: !record || Boolean(record.quality) };
+  if (fields.quality === "") fields.quality = null;
+
+  return { key, fields };
 }
 
 export default {
@@ -221,7 +220,7 @@ export default {
       genders: [{ value: null, text: "Select Gender" }, "Male", "Female"],
       gradings: [{ value: null, text: "Select Grading" }, "5g down", "5g-25g", "25g-50g", "50g-75g", "75g-100g", "100g up"],
       qualities: [
-        { value: null, text: "Select Quality", disabled: true },
+        { value: null, text: "None" },
         "Damaged",
         "B",
       ],

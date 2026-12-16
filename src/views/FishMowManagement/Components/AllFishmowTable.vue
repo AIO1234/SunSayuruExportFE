@@ -126,7 +126,7 @@ export default {
         },
         {
           key: 'full_fish_weight',
-          label: 'Full Fish Weight(g)',
+          label: 'Full Fish Weight(Kg)',
           sortable: true,
         },
         {
@@ -147,7 +147,7 @@ export default {
         },
         {
           key: 'weight',
-          label: 'Raw Weight(g)',
+          label: 'Fish Mow Weight(g)',
           sortable: true,
         },
         {
