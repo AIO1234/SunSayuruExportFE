@@ -21,18 +21,18 @@
               </small>
             </b-form-group>
           </b-col>
-          <b-col md="6" class="mb-1">
-            <b-form-group label="Status" label-class="form_label_class">
-              <b-form-select :value="status" :options="[status]" disabled />
-            </b-form-group>
-          </b-col>
         </b-row>
 
         <fieldset v-for="(product, index) in products" :key="product.key" class="border rounded p-1 mb-1">
           <legend class="w-auto px-50 mb-0 h6">
-            {{ record && index === 0 ? "Existing Product" : `Product ${index + 1}` }}
+            Product {{ index + 1 }}
           </legend>
           <b-row>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Status" label-class="form_label_class">
+                <b-form-input :value="product.status" readonly />
+              </b-form-group>
+            </b-col>
             <b-col md="6" class="mb-1">
               <b-form-group label="Seafood Type*" label-class="form_label_class">
                 <validation-provider :vid="`seafood-type-${product.key}`" name="Seafood Type" rules="required" v-slot="{ errors }">
@@ -108,7 +108,7 @@
             </b-col>
           </b-row>
           <b-button
-            v-if="products.length > 1 && (!record || index > 0)"
+            v-if="products.length > 1 && product.id == null"
             type="button"
             size="sm"
             variant="outline-danger"
@@ -196,24 +196,29 @@ function createProduct(key, record) {
 
   if (fields.quality === "") fields.quality = null;
 
-  return { key, fields };
+  return { key, id: record?.id, status: record?.status ?? "Not Dry", fields };
 }
 
 export default {
   name: "FishMowForm",
   components: { BButton, BCol, BForm, BFormGroup, BFormInput, BFormSelect, BRow, ValidationObserver, ValidationProvider, vSelect },
   props: {
-    record: {
-      type: Object,
-      default: null,
+    records: {
+      type: Array,
+      default: () => [],
     },
   },
   data() {
+    const [record] = this.records;
+    const products = record
+      ? this.records.map((item, index) => createProduct(index, item))
+      : [createProduct(0)];
+
     return {
-      suplierId: this.record ? this.record.suplier_id : null,
-      supliers: this.record && this.record.supplier ? [this.record.supplier] : [],
-      products: [createProduct(0, this.record)],
-      nextProductKey: 1,
+      suplierId: record?.suplier_id ?? null,
+      supliers: record?.supplier ? [record.supplier] : [],
+      products,
+      nextProductKey: products.length,
       isSubmitting: false,
       submitError: "",
       seafoodTypes: [{ value: null, text: "Select Seafood Type" }, "Datina Fish Maw", "Croacker Fish Maw"],
@@ -227,8 +232,8 @@ export default {
     };
   },
   computed: {
-    status() {
-      return this.record ? this.record.status : "Not Dry";
+    record() {
+      return this.records[0];
     },
 
     submitLabel() {
@@ -236,13 +241,9 @@ export default {
     },
 
     totalOrderAmount() {
-      const order = this.record && this.record.order
-      const otherProductsTotal = order
-        ? amountInCents(order.total_order_amount) - productAmountInCents(this.record)
-        : BigInt(0)
       const total = this.products.reduce(
         (sum, { fields }) => sum + productAmountInCents(fields),
-        otherProductsTotal,
+        BigInt(0),
       )
       const amount = total.toString().padStart(3, '0')
 
@@ -284,8 +285,9 @@ export default {
 
         const payload = {
           suplier_id: this.suplierId,
-          products: this.products.map(({ fields }) => ({
+          products: this.products.map(({ id, fields }) => ({
             ...fields,
+            ...(id == null ? {} : { id }),
             full_fish_weight: fields.full_fish_weight === "" ? null : fields.full_fish_weight,
           })),
         };
