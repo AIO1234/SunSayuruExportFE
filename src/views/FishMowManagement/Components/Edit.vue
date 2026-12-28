@@ -13,7 +13,18 @@
                   label="name"
                   :reduce="(suplier) => suplier.id"
                   placeholder="Select Supplier"
-                />
+                >
+                  <template #option="option">
+                    <div class="d-flex justify-content-between">
+                      <span>{{ option.name }}</span>
+                      <span>{{ option.address }}</span>
+                    </div>
+                  </template>
+
+                  <template #selected-option="option">
+                    <span>{{ option.name }} - <b>{{ option.address }}</b></span>
+                  </template>
+                </v-select>
                 <span class="text-danger">{{ errors[0] }}</span>
               </validation-provider>
               <small v-if="record && record.order" class="form-text text-muted">
@@ -36,7 +47,11 @@
             <b-col md="6" class="mb-1">
               <b-form-group label="Seafood Type*" label-class="form_label_class">
                 <validation-provider :vid="`seafood-type-${product.key}`" name="Seafood Type" rules="required" v-slot="{ errors }">
-                  <b-form-select v-model="product.fields.seafood_type" :options="seafoodTypes" />
+                  <b-form-select
+                    v-model="product.fields.seafood_type"
+                    :options="seafoodTypes"
+                    @change="onSeafoodTypeChange(product)"
+                  />
                   <span class="text-danger">{{ errors[0] }}</span>
                 </validation-provider>
               </b-form-group>
@@ -57,7 +72,10 @@
             <b-col md="6" class="mb-1">
               <b-form-group label="Grading*" label-class="form_label_class">
                 <validation-provider :vid="`grading-${product.key}`" name="Grading" rules="required" v-slot="{ errors }">
-                  <b-form-select v-model="product.fields.grading" :options="gradings" />
+                  <b-form-select
+                    v-model="product.fields.grading"
+                    :options="gradingOptions(product)"
+                  />
                   <span class="text-danger">{{ errors[0] }}</span>
                 </validation-provider>
               </b-form-group>
@@ -163,6 +181,41 @@ import suplierApi from "@/Api/Modules/supliers";
 import fishMowApi from "@/Api/Modules/fishmow";
 
 const DEFAULT_NUMBER_OF_PIECES = 1;
+const CROACKER_GRADINGS = ["5g down", "5g-25g", "25g-50g", "50g-75g", "75g-100g", "100g up"];
+const DARINA_GRADINGS = [
+  "Below 50 g",
+  "50 – 65 g",
+  "65 – 75 g",
+  "75 – 85 g",
+  "85 – 100 g",
+  "100 – 110 g",
+  "110 – 125 g",
+  "125 – 135 g",
+  "135 – 150 g",
+  "150 – 175 g",
+  "175 – 200 g",
+  "200 – 225 g",
+  "225 – 250 g",
+  "250 – 275 g",
+  "275 – 300 g",
+  "300 – 325 g",
+  "325 – 350 g",
+  "350 – 375 g",
+  "375 – 400 g",
+  "400 – 425 g",
+  "425 – 450 g",
+  "450 – 475 g",
+  "475 – 500 g",
+  "500 – 525 g",
+  "525 – 550 g",
+  "550 – 575 g",
+  "575 – 600 g",
+  "600 – 625 g",
+  "625 – 650 g",
+  "650 – 675 g",
+  "675 – 700 g",
+  "700 g & ABOVE",
+];
 
 function amountInCents(amount) {
   const value = String(amount)
@@ -221,9 +274,13 @@ export default {
       nextProductKey: products.length,
       isSubmitting: false,
       submitError: "",
-      seafoodTypes: [{ value: null, text: "Select Seafood Type" }, "Datina Fish Maw", "Croacker Fish Maw"],
+      seafoodTypes: [
+        { value: null, text: "Select Seafood Type" },
+        { value: "Datina Fish Maw", text: "Datina Fish Maw" },
+        "Croacker Fish Maw",
+      ],
       genders: [{ value: null, text: "Select Gender" }, "Male", "Female"],
-      gradings: [{ value: null, text: "Select Grading" }, "5g down", "5g-25g", "25g-50g", "50g-75g", "75g-100g", "100g up"],
+      gradings: CROACKER_GRADINGS,
       qualities: [
         { value: null, text: "None" },
         "Damaged",
@@ -254,6 +311,17 @@ export default {
     await this.getSupliers();
   },
   methods: {
+    gradingOptions(product) {
+      const gradings = product.fields.seafood_type === "Datina Fish Maw"
+        ? DARINA_GRADINGS
+        : CROACKER_GRADINGS;
+      return [{ value: null, text: "Select Grading" }, ...gradings];
+    },
+
+    onSeafoodTypeChange(product) {
+      product.fields.grading = null;
+    },
+
     addProduct() {
       this.products.push(createProduct(this.nextProductKey));
       this.nextProductKey += 1;
