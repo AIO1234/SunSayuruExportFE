@@ -5,6 +5,10 @@ export default {
     return api.get('/fishmow', { params: { status } })
   },
 
+  orderProducts(orderId) {
+    return api.get('/fishmow', { params: { fish_mows_order_id: orderId } })
+  },
+
   storeFishMow(payload) {
     return api.post("/fishmow", payload);
   },

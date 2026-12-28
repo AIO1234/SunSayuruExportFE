@@ -99,29 +99,10 @@ export default {
       this.fishMowData.unshift(...records.slice().reverse());
     },
 
-    replaceFishMows([record, ...newRecords]) {
-      const index = this.fishMowData.findIndex((item) => item.id === record.id);
-
-      if (index !== -1) {
-        if (record.status === NOT_DRY_STATUS) {
-          this.fishMowData.splice(index, 1, record);
-        } else {
-          this.fishMowData.splice(index, 1);
-        }
-      }
-
-      this.fishMowData = this.fishMowData.map(item => {
-        if (!record.order || item.fish_mows_order_id !== record.fish_mows_order_id) return item
-
-        return {
-          ...item,
-          suplier_id: record.suplier_id,
-          supplier: record.supplier,
-          order: record.order,
-        }
-      })
-
-      this.addFishMows(newRecords);
+    replaceFishMows(records) {
+      const updatedIds = new Set(records.map((record) => record.id));
+      this.fishMowData = this.fishMowData.filter((item) => !updatedIds.has(item.id));
+      this.addFishMows(records.filter((record) => record.status === NOT_DRY_STATUS));
     },
   },
 };
