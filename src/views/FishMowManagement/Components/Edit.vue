@@ -1,89 +1,159 @@
 <template>
   <b-form @submit.prevent="submitForm">
-    <validation-observer ref="fishMowValidation">
-      <b-row>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Supplier*" label-class="form_label_class">
-            <validation-provider name="Supplier" rules="required" v-slot="{ errors }">
-              <v-select v-model="form.suplier_id" :options="supliers" label="name" :reduce="(suplier) => suplier.id" placeholder="Select Supplier" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Seafood Type*" label-class="form_label_class">
-            <validation-provider name="Seafood Type" rules="required" v-slot="{ errors }">
-              <b-form-select v-model="form.seafood_type" :options="seafoodTypes" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Full Fish Weight (g)" label-class="form_label_class">
-            <b-form-input v-model.number="form.full_fish_weight" type="number" min="0" max="99999999" step="1" placeholder="Optional" />
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Gender*" label-class="form_label_class">
-            <validation-provider name="Gender" rules="required" v-slot="{ errors }">
-              <b-form-select v-model="form.gender" :options="genders" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Grading*" label-class="form_label_class">
-            <validation-provider name="Grading" rules="required" v-slot="{ errors }">
-              <b-form-select v-model="form.grading" :options="gradings" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Weight(g)*" label-class="form_label_class">
-            <validation-provider name="Weight" rules="required|integer" v-slot="{ errors }">
-              <b-form-input v-model.number="form.weight" type="number" min="0" max="99999999" step="1" placeholder="Enter weight" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Number Of Pieces*" label-for="fish-mow-pieces" label-class="form_label_class">
-            <validation-provider name="Number Of Pieces" rules="required|integer" v-slot="{ errors }">
-              <b-form-input
-                id="fish-mow-pieces"
-                v-model="form.number_of_pieces"
-                type="number"
-                min="1"
-                step="1"
-                placeholder="Enter number of pieces"
-              />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Unit Price*" label-class="form_label_class">
-            <validation-provider name="Unit Price" rules="required" v-slot="{ errors }">
-              <b-form-input v-model="form.unit_price" type="number" min="0" step="any" placeholder="Enter unit price" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group :label="requiresQuality ? 'Quality*' : 'Quality'" label-for="fish-mow-quality" label-class="form_label_class">
-            <validation-provider name="Quality" :rules="requiresQuality ? 'required' : ''" v-slot="{ errors }">
-              <b-form-select id="fish-mow-quality" v-model="form.quality" :options="qualities" />
-              <span class="text-danger">{{ errors[0] }}</span>
-            </validation-provider>
-          </b-form-group>
-        </b-col>
-        <b-col md="6" class="mb-1">
-          <b-form-group label="Status*" label-class="form_label_class">
-            <b-form-select v-model="form.status" :options="statuses" />
-          </b-form-group>
-        </b-col>
-        <b-col md="12" class="mb-1 text-center">
+    <validation-observer ref="fishMowValidation" tag="div">
+      <fieldset :disabled="isSubmitting">
+        <b-row>
+          <b-col md="6" class="mb-1">
+            <b-form-group label="Supplier*" label-class="form_label_class">
+              <validation-provider name="Supplier" rules="required" v-slot="{ errors }">
+                <v-select
+                  v-model="suplierId"
+                  :disabled="isSubmitting"
+                  :options="supliers"
+                  label="name"
+                  :reduce="(suplier) => suplier.id"
+                  placeholder="Select Supplier"
+                >
+                  <template #option="option">
+                    <div class="d-flex justify-content-between">
+                      <span>{{ option.name }}</span>
+                      <span>{{ option.address }}</span>
+                    </div>
+                  </template>
+
+                  <template #selected-option="option">
+                    <span>{{ option.name }} - <b>{{ option.address }}</b></span>
+                  </template>
+                </v-select>
+                <span class="text-danger">{{ errors[0] }}</span>
+              </validation-provider>
+              <small v-if="record && record.order" class="form-text text-muted">
+                The supplier applies to every product in this order.
+              </small>
+            </b-form-group>
+          </b-col>
+        </b-row>
+
+        <fieldset v-for="(product, index) in products" :key="product.key" class="border rounded p-1 mb-1">
+          <legend class="w-auto px-50 mb-0 h6">
+            Product {{ index + 1 }}
+          </legend>
+          <b-row>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Status" label-class="form_label_class">
+                <b-form-input :value="product.status" readonly />
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Seafood Type*" label-class="form_label_class">
+                <validation-provider :vid="`seafood-type-${product.key}`" name="Seafood Type" rules="required" v-slot="{ errors }">
+                  <b-form-select
+                    v-model="product.fields.seafood_type"
+                    :options="seafoodTypes"
+                    @change="onSeafoodTypeChange(product)"
+                  />
+                  <span class="text-danger">{{ errors[0] }}</span>
+                </validation-provider>
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Full Fish Weight (Kg)" label-class="form_label_class">
+                <b-form-input v-model.number="product.fields.full_fish_weight" type="number" min="0" max="99999999" step="0.01" placeholder="Optional" />
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Gender*" label-class="form_label_class">
+                <validation-provider :vid="`gender-${product.key}`" name="Gender" rules="required" v-slot="{ errors }">
+                  <b-form-select v-model="product.fields.gender" :options="genders" />
+                  <span class="text-danger">{{ errors[0] }}</span>
+                </validation-provider>
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Grading*" label-class="form_label_class">
+                <validation-provider :vid="`grading-${product.key}`" name="Grading" rules="required" v-slot="{ errors }">
+                  <b-form-select
+                    v-model="product.fields.grading"
+                    :options="gradingOptions(product)"
+                  />
+                  <span class="text-danger">{{ errors[0] }}</span>
+                </validation-provider>
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Fish Mow Weight(g)*" label-class="form_label_class">
+                <validation-provider :vid="`weight-${product.key}`" name="Weight" rules="required|integer" v-slot="{ errors }">
+                  <b-form-input v-model.number="product.fields.weight" type="number" min="0" max="99999999" step="1" placeholder="Enter weight" />
+                  <span class="text-danger">{{ errors[0] }}</span>
+                </validation-provider>
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group
+                label="Number Of Pieces*"
+                :label-for="`fish-mow-pieces-${product.key}`"
+                label-class="form_label_class"
+              >
+                <validation-provider :vid="`pieces-${product.key}`" name="Number Of Pieces" rules="required|integer" v-slot="{ errors }">
+                  <b-form-input
+                    :id="`fish-mow-pieces-${product.key}`"
+                    v-model="product.fields.number_of_pieces"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="Enter number of pieces"
+                  />
+                  <span class="text-danger">{{ errors[0] }}</span>
+                </validation-provider>
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Fish Mow Unit Price*" label-class="form_label_class">
+                <validation-provider :vid="`unit-price-${product.key}`" name="Unit Price" rules="required" v-slot="{ errors }">
+                  <b-form-input v-model="product.fields.unit_price" type="number" min="0" step="any" placeholder="Enter unit price" />
+                  <span class="text-danger">{{ errors[0] }}</span>
+                </validation-provider>
+              </b-form-group>
+            </b-col>
+            <b-col md="6" class="mb-1">
+              <b-form-group
+                label="Quality"
+                :label-for="`fish-mow-quality-${product.key}`"
+                label-class="form_label_class"
+              >
+                <b-form-select :id="`fish-mow-quality-${product.key}`" v-model="product.fields.quality" :options="qualities" />
+              </b-form-group>
+            </b-col>
+          </b-row>
+          <b-button
+            v-if="products.length > 1 && product.id == null"
+            type="button"
+            size="sm"
+            variant="outline-danger"
+            :aria-label="`Remove product ${index + 1}`"
+            @click="products.splice(index, 1)"
+          >
+            Remove Product
+          </b-button>
+        </fieldset>
+
+        <b-button
+          type="button"
+          size="sm"
+          variant="outline-primary"
+          class="mb-1"
+          :disabled="!suplierId || isSubmitting"
+          @click="addProduct"
+        >
+          Add Product
+        </b-button>
+
+        <p class="mb-1 text-right">
+          <strong>Total Order Amount</strong>
+          <output class="ml-50">{{ totalOrderAmount }}</output>
+        </p>
+
+        <div class="mb-1 text-center">
           <div v-if="submitError" class="alert alert-danger" role="alert">
             {{ submitError }}
           </div>
@@ -95,13 +165,14 @@
           >
             <span class="button_text_styles">{{ isSubmitting ? "Saving..." : submitLabel }}</span>
           </b-button>
-        </b-col>
-      </b-row>
+        </div>
+      </fieldset>
     </validation-observer>
   </b-form>
 </template>
 
 <script>
+/* global BigInt */
 import { BButton, BCol, BForm, BFormGroup, BFormInput, BFormSelect, BRow } from "bootstrap-vue";
 import vSelect from "vue-select";
 import { ValidationObserver, ValidationProvider } from "vee-validate";
@@ -110,67 +181,156 @@ import suplierApi from "@/Api/Modules/supliers";
 import fishMowApi from "@/Api/Modules/fishmow";
 
 const DEFAULT_NUMBER_OF_PIECES = 1;
+const CROACKER_GRADINGS = ["5g down", "5g-25g", "25g-50g", "50g-75g", "75g-100g", "100g up"];
+const DARINA_GRADINGS = [
+  "Below 50 g",
+  "50 – 65 g",
+  "65 – 75 g",
+  "75 – 85 g",
+  "85 – 100 g",
+  "100 – 110 g",
+  "110 – 125 g",
+  "125 – 135 g",
+  "135 – 150 g",
+  "150 – 175 g",
+  "175 – 200 g",
+  "200 – 225 g",
+  "225 – 250 g",
+  "250 – 275 g",
+  "275 – 300 g",
+  "300 – 325 g",
+  "325 – 350 g",
+  "350 – 375 g",
+  "375 – 400 g",
+  "400 – 425 g",
+  "425 – 450 g",
+  "450 – 475 g",
+  "475 – 500 g",
+  "500 – 525 g",
+  "525 – 550 g",
+  "550 – 575 g",
+  "575 – 600 g",
+  "600 – 625 g",
+  "625 – 650 g",
+  "650 – 675 g",
+  "675 – 700 g",
+  "700 g & ABOVE",
+];
+
+function amountInCents(amount) {
+  const value = String(amount)
+  if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) return BigInt(0)
+
+  const [whole, fraction = ''] = value.split('.')
+  return BigInt(`${whole || '0'}${fraction.padEnd(2, '0')}`)
+}
+
+function productAmountInCents({ unit_price: price, number_of_pieces: pieces }) {
+  return /^\d+$/.test(String(pieces)) ? amountInCents(price) * BigInt(pieces) : BigInt(0)
+}
+
+function createProduct(key, record) {
+  const fields = {
+    seafood_type: null,
+    full_fish_weight: null,
+    gender: null,
+    grading: null,
+    weight: null,
+    number_of_pieces: DEFAULT_NUMBER_OF_PIECES,
+    unit_price: null,
+    quality: null,
+  };
+
+  if (record) {
+    Object.keys(fields).forEach((field) => {
+      if (record[field] !== undefined) fields[field] = record[field];
+    });
+  }
+
+  if (fields.quality === "") fields.quality = null;
+
+  return { key, id: record?.id, status: record?.status ?? "Not Dry", fields };
+}
 
 export default {
   name: "FishMowForm",
   components: { BButton, BCol, BForm, BFormGroup, BFormInput, BFormSelect, BRow, ValidationObserver, ValidationProvider, vSelect },
   props: {
-    record: {
-      type: Object,
-      default: null,
+    records: {
+      type: Array,
+      default: () => [],
     },
   },
   data() {
-    const form = {
-      suplier_id: null,
-      seafood_type: null,
-      full_fish_weight: null,
-      gender: null,
-      grading: null,
-      weight: null,
-      number_of_pieces: DEFAULT_NUMBER_OF_PIECES,
-      unit_price: null,
-      quality: null,
-      status: "Not Dry",
-    };
-
-    if (this.record) {
-      Object.keys(form).forEach((key) => {
-        if (this.record[key] !== undefined) form[key] = this.record[key];
-      });
-    }
+    const [record] = this.records;
+    const products = record
+      ? this.records.map((item, index) => createProduct(index, item))
+      : [createProduct(0)];
 
     return {
-      supliers: this.record && this.record.supplier ? [this.record.supplier] : [],
+      suplierId: record?.suplier_id ?? null,
+      supliers: record?.supplier ? [record.supplier] : [],
+      products,
+      nextProductKey: products.length,
       isSubmitting: false,
       submitError: "",
-      seafoodTypes: [{ value: null, text: "Select Seafood Type" }, "Datina Fish Maw", "Croacker Fish Maw"],
+      seafoodTypes: [
+        { value: null, text: "Select Seafood Type" },
+        { value: "Datina Fish Maw", text: "Datina Fish Maw" },
+        "Croacker Fish Maw",
+      ],
       genders: [{ value: null, text: "Select Gender" }, "Male", "Female"],
-      gradings: [{ value: null, text: "Select Grading" }, "5g down", "5g-25g", "25g-50g", "50g-75g", "75g-100g", "100g up"],
+      gradings: CROACKER_GRADINGS,
       qualities: [
-        { value: null, text: "Select Quality", disabled: true },
+        { value: null, text: "None" },
         "Damaged",
         "B",
       ],
-      statuses: [form.status],
-      form,
     };
   },
   computed: {
-    requiresQuality() {
-      return !this.record || Boolean(this.record.quality);
+    record() {
+      return this.records[0];
     },
 
     submitLabel() {
       return this.record ? "Save Changes" : "Create";
+    },
+
+    totalOrderAmount() {
+      const total = this.products.reduce(
+        (sum, { fields }) => sum + productAmountInCents(fields),
+        BigInt(0),
+      )
+      const amount = total.toString().padStart(3, '0')
+
+      return `${amount.slice(0, -2)}.${amount.slice(-2)}`
     },
   },
   async created() {
     await this.getSupliers();
   },
   methods: {
+    gradingOptions(product) {
+      const gradings = product.fields.seafood_type === "Datina Fish Maw"
+        ? DARINA_GRADINGS
+        : CROACKER_GRADINGS;
+      return [{ value: null, text: "Select Grading" }, ...gradings];
+    },
+
+    onSeafoodTypeChange(product) {
+      product.fields.grading = null;
+    },
+
+    addProduct() {
+      this.products.push(createProduct(this.nextProductKey));
+      this.nextProductKey += 1;
+    },
+
     resetNumberOfPieces() {
-      this.form.number_of_pieces = DEFAULT_NUMBER_OF_PIECES;
+      this.products.forEach(({ fields }) => {
+        fields.number_of_pieces = DEFAULT_NUMBER_OF_PIECES;
+      });
     },
 
     async getSupliers() {
@@ -192,8 +352,12 @@ export default {
         if (!(await this.$refs.fishMowValidation.validate())) return;
 
         const payload = {
-          ...this.form,
-          full_fish_weight: this.form.full_fish_weight === "" ? null : this.form.full_fish_weight,
+          suplier_id: this.suplierId,
+          products: this.products.map(({ id, fields }) => ({
+            ...fields,
+            ...(id == null ? {} : { id }),
+            full_fish_weight: fields.full_fish_weight === "" ? null : fields.full_fish_weight,
+          })),
         };
         const { data } = this.record
           ? await fishMowApi.updateFishMow(this.record.id, payload)

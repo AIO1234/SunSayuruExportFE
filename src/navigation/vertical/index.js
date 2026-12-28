@@ -146,6 +146,7 @@ export default [
       {
         title: "Dry Fish Mow",
         route: "dryfishmow",
+        role: ["Super Admin", "Admin"],
       },
     ],
   },

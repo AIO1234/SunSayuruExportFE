@@ -14,11 +14,13 @@
     <div v-if="loadError" class="alert alert-danger mt-2" role="alert">
       {{ loadError }}
     </div>
-    <FishMowTable :fish-mow-data="fishMowData" @updated="replaceFishMow" />
+    <FishMowTable :fish-mow-data="fishMowData" @updated="replaceFishMows" />
 
     <b-modal
       ref="fishMowCreateModal"
+      size="lg"
       hide-footer
+      scrollable
       title="Add Fish Mow"
       title-class="modal_title_color"
       no-close-on-backdrop
@@ -28,7 +30,7 @@
     >
       <FishMowCreate
         ref="fishMowCreateForm"
-        @create="addFishMow"
+        @create="addFishMows"
         @close="closeFishMowModal"
         @saving="isSaving = $event"
       />
@@ -93,19 +95,14 @@ export default {
       this.$refs.fishMowCreateModal.hide();
     },
 
-    addFishMow(fishMow) {
-      this.fishMowData.unshift(fishMow);
+    addFishMows(records) {
+      this.fishMowData.unshift(...records.slice().reverse());
     },
 
-    replaceFishMow(record) {
-      const index = this.fishMowData.findIndex((item) => item.id === record.id);
-      if (index === -1) return;
-
-      if (record.status === NOT_DRY_STATUS) {
-        this.fishMowData.splice(index, 1, record);
-      } else {
-        this.fishMowData.splice(index, 1);
-      }
+    replaceFishMows(records) {
+      const updatedIds = new Set(records.map((record) => record.id));
+      this.fishMowData = this.fishMowData.filter((item) => !updatedIds.has(item.id));
+      this.addFishMows(records.filter((record) => record.status === NOT_DRY_STATUS));
     },
   },
 };
