@@ -148,6 +148,11 @@ export default [
         route: "dryfishmow",
         role: ["Super Admin", "Admin"],
       },
+       {
+        title: "Supplier Fish Mow Invoice",
+        route: "supplierfishmowinvoice",
+        role: ["Super Admin", "Admin"],
+      },
     ],
   },
 ];

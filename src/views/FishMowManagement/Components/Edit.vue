@@ -45,7 +45,7 @@
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
-              <b-form-group label="Seafood Type*" label-class="form_label_class">
+              <b-form-group label="Fish Mow Type*" label-class="form_label_class">
                 <validation-provider :vid="`seafood-type-${product.key}`" name="Seafood Type" rules="required" v-slot="{ errors }">
                   <b-form-select
                     v-model="product.fields.seafood_type"
@@ -56,9 +56,30 @@
                 </validation-provider>
               </b-form-group>
             </b-col>
+            
             <b-col md="6" class="mb-1">
               <b-form-group label="Full Fish Weight (Kg)" label-class="form_label_class">
-                <b-form-input v-model.number="product.fields.full_fish_weight" type="number" min="0" max="99999999" step="0.01" placeholder="Optional" />
+                <b-form-input
+                  v-model.number="product.fields.full_fish_weight"
+                  type="number"
+                  min="0"
+                  max="99999999"
+                  step="0.01"
+                  placeholder="Optional"
+                />
+              </b-form-group>
+            </b-col>
+
+            <b-col md="6" class="mb-1">
+              <b-form-group label="Full Fish Unit Price" label-class="form_label_class">
+                <b-form-input
+                  v-model="product.fields.full_fish_unit_price"
+                  type="number"
+                  min="0"
+                  max="99999999.99"
+                  step="0.01"
+                  placeholder="Optional"
+                />
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
@@ -233,6 +254,7 @@ function createProduct(key, record) {
   const fields = {
     seafood_type: null,
     full_fish_weight: null,
+    full_fish_unit_price: null,
     gender: null,
     grading: null,
     weight: null,
@@ -357,6 +379,7 @@ export default {
             ...fields,
             ...(id == null ? {} : { id }),
             full_fish_weight: fields.full_fish_weight === "" ? null : fields.full_fish_weight,
+            full_fish_unit_price: fields.full_fish_unit_price === "" ? null : fields.full_fish_unit_price,
           })),
         };
         const { data } = this.record

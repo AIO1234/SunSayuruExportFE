@@ -20,4 +20,17 @@ export default {
   updateDryWeight(id, dryWeight) {
     return api.patch(`/fishmow/${id}/dry-weight`, { dry_weight: dryWeight });
   },
+
+ 
+  allSupplierInvoice(status) {
+    return api.get('/allsupplierinvoice', {
+      params: { status },
+    })
+  },
+
+  orderProducts(orderId) {
+    return api.get('/allsupplierinvoice', {
+      params: { fish_mows_order_id: orderId },
+    })
+  },
 };

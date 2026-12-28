@@ -47,6 +47,22 @@ export default [
         ],
       },
     },
+    {
+      path: "/supplierfishmowinvoice",
+      name: "supplierfishmowinvoice",
+      component: () => import("@/views/FishMowManagement/supplierfishmowinvoice.vue"),
+      meta: {
+        authReuire: true,
+        role: ["Super Admin", "Admin"],
+        pageTitle: "Manage Supplier Fish Mow Invoice",
+        breadcrumb: [
+          {
+            text: "Supplier Fish Mow Invoice",
+            active: true,
+          },
+        ],
+      },
+    },
 
     
   ];
