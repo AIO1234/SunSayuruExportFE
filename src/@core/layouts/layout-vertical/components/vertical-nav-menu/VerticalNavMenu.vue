@@ -89,11 +89,6 @@ import VerticalNavMenuItems from "./components/vertical-nav-menu-items/VerticalN
 import useVerticalNavMenu from "./useVerticalNavMenu";
 import store from "@/store";
 export default {
-  data() {
-    return {
-      nevItemsArray: [],
-    };
-  },
   components: {
     VuePerfectScrollbar,
     VerticalNavMenuItems,
@@ -114,12 +109,21 @@ export default {
     menuItems() {
       const { isLogedIn } = store.getters;
       const { getRole } = store.getters;
-      navMenuItems.forEach((value) => {
-        if (isLogedIn && value.role.includes(getRole) === true) {
-          this.nevItemsArray.push(value);
-        }
-      });
-      return this.nevItemsArray;
+      if (!isLogedIn) return [];
+
+      return navMenuItems
+        .filter((item) => item.role && item.role.includes(getRole))
+        .map((item) => {
+          if (!Array.isArray(item.children)) return item;
+
+          return {
+            ...item,
+            children: item.children.filter(
+              (child) => !child.role || child.role.includes(getRole),
+            ),
+          };
+        })
+        .filter((item) => !Array.isArray(item.children) || item.children.length > 0);
     },
   },
   setup(props) {
