@@ -39,12 +39,17 @@
             Product {{ index + 1 }}
           </legend>
           <b-row>
-            <b-col md="6" class="mb-1">
+            <b-col md="4" class="mb-1">
               <b-form-group label="Status" label-class="form_label_class">
                 <b-form-input :value="product.status" readonly />
               </b-form-group>
             </b-col>
-            <b-col md="6" class="mb-1">
+            <b-col md="4" class="mb-1">
+              <b-form-group label="Billing Type*" :label-for="`billing-type-${product.key}`" label-class="form_label_class">
+                <b-form-select :id="`billing-type-${product.key}`" v-model="product.fields.billing_type" :options="billingTypes" required />
+              </b-form-group>
+            </b-col>
+            <b-col md="4" class="mb-1">
               <b-form-group label="Fish Mow Type*" label-class="form_label_class">
                 <validation-provider :vid="`seafood-type-${product.key}`" name="Seafood Type" rules="required" v-slot="{ errors }">
                   <b-form-select
@@ -58,27 +63,29 @@
             </b-col>
             
             <b-col md="6" class="mb-1">
-              <b-form-group label="Full Fish Weight (Kg)" label-class="form_label_class">
+              <b-form-group :label="product.fields.billing_type === 'full_fish' ? 'Full Fish Weight (Kg)*' : 'Full Fish Weight (Kg)'" label-class="form_label_class">
                 <b-form-input
                   v-model.number="product.fields.full_fish_weight"
+                  :required="product.fields.billing_type === 'full_fish'"
                   type="number"
                   min="0"
                   max="99999999"
                   step="0.01"
-                  placeholder="Optional"
+                  :placeholder="product.fields.billing_type === 'full_fish' ? 'Enter weight' : 'Optional'"
                 />
               </b-form-group>
             </b-col>
 
             <b-col md="6" class="mb-1">
-              <b-form-group label="Full Fish Unit Price" label-class="form_label_class">
+              <b-form-group :label="product.fields.billing_type === 'full_fish' ? 'Full Fish Unit Price*' : 'Full Fish Unit Price'" label-class="form_label_class">
                 <b-form-input
                   v-model="product.fields.full_fish_unit_price"
+                  :required="product.fields.billing_type === 'full_fish'"
                   type="number"
                   min="0"
                   max="99999999.99"
                   step="0.01"
-                  placeholder="Optional"
+                  :placeholder="product.fields.billing_type === 'full_fish' ? 'Enter unit price' : 'Optional'"
                 />
               </b-form-group>
             </b-col>
@@ -129,9 +136,9 @@
               </b-form-group>
             </b-col>
             <b-col md="6" class="mb-1">
-              <b-form-group label="Fish Mow Unit Price*" label-class="form_label_class">
-                <validation-provider :vid="`unit-price-${product.key}`" name="Unit Price" rules="required" v-slot="{ errors }">
-                  <b-form-input v-model="product.fields.unit_price" type="number" min="0" step="any" placeholder="Enter unit price" />
+              <b-form-group :label="product.fields.billing_type === 'full_fish' ? 'Fish Mow Unit Price' : 'Fish Mow Unit Price*'" label-class="form_label_class">
+                <validation-provider :vid="`unit-price-${product.key}`" name="Unit Price" :rules="{ required: product.fields.billing_type !== 'full_fish' }" v-slot="{ errors }">
+                  <b-form-input v-model="product.fields.unit_price" type="number" min="0" step="0.01" placeholder="Enter unit price" />
                   <span class="text-danger">{{ errors[0] }}</span>
                 </validation-provider>
               </b-form-group>
@@ -198,6 +205,7 @@ import { BButton, BCol, BForm, BFormGroup, BFormInput, BFormSelect, BRow } from 
 import vSelect from "vue-select";
 import { ValidationObserver, ValidationProvider } from "vee-validate";
 import "@validations";
+import { billingTypes, productAmountInCents } from "./billing";
 import suplierApi from "@/Api/Modules/supliers";
 import fishMowApi from "@/Api/Modules/fishmow";
 
@@ -238,20 +246,9 @@ const DARINA_GRADINGS = [
   "700 g & ABOVE",
 ];
 
-function amountInCents(amount) {
-  const value = String(amount)
-  if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)) return BigInt(0)
-
-  const [whole, fraction = ''] = value.split('.')
-  return BigInt(`${whole || '0'}${fraction.padEnd(2, '0')}`)
-}
-
-function productAmountInCents({ unit_price: price, number_of_pieces: pieces }) {
-  return /^\d+$/.test(String(pieces)) ? amountInCents(price) * BigInt(pieces) : BigInt(0)
-}
-
 function createProduct(key, record) {
   const fields = {
+    billing_type: "fish_mow",
     seafood_type: null,
     full_fish_weight: null,
     full_fish_unit_price: null,
@@ -296,6 +293,7 @@ export default {
       nextProductKey: products.length,
       isSubmitting: false,
       submitError: "",
+      billingTypes,
       seafoodTypes: [
         { value: null, text: "Select Seafood Type" },
         { value: "Datina Fish Maw", text: "Datina Fish Maw" },
@@ -321,7 +319,7 @@ export default {
 
     totalOrderAmount() {
       const total = this.products.reduce(
-        (sum, { fields }) => sum + productAmountInCents(fields),
+        (sum, { fields }) => sum + (productAmountInCents(fields) ?? BigInt(0)),
         BigInt(0),
       )
       const amount = total.toString().padStart(3, '0')
@@ -378,6 +376,7 @@ export default {
           products: this.products.map(({ id, fields }) => ({
             ...fields,
             ...(id == null ? {} : { id }),
+            unit_price: fields.unit_price === "" ? null : fields.unit_price,
             full_fish_weight: fields.full_fish_weight === "" ? null : fields.full_fish_weight,
             full_fish_unit_price: fields.full_fish_unit_price === "" ? null : fields.full_fish_unit_price,
           })),

@@ -113,6 +113,7 @@
 </template>
 
 <script>
+import { billingColumn, productTotal } from './billing'
 import { BCard, BModal, BTable } from 'bootstrap-vue'
 import fishMowApi from '@/Api/Modules/fishmow'
 
@@ -208,6 +209,7 @@ export default {
           label: 'Number Of Pieces',
           sortable: true,
         },
+        billingColumn,
         {
           key: 'unit_price',
           label: 'Fish Mow Unit Price',
@@ -242,12 +244,7 @@ export default {
       return this.orderProducts.map(record => ({
         ...record,
 
-        total_cost: this.calculateTotalCost(
-          record.full_fish_weight,
-          record.full_fish_unit_price,
-          record.unit_price,
-          record.number_of_pieces
-        ),
+        total_cost: productTotal(record),
       }))
     },
 
@@ -313,55 +310,6 @@ export default {
       }
 
       return value
-    },
-
-    // Calculate product total cost
-    calculateTotalCost(
-      fullFishWeight,
-      fullFishUnitPrice,
-      unitPrice,
-      numberOfPieces
-    ) {
-      const hasValue = value =>
-        value !== null &&
-        value !== undefined &&
-        value !== ''
-
-      // Priority 1: Full Fish Weight × Full Fish Unit Price
-      if (hasValue(fullFishWeight)) {
-        if (!hasValue(fullFishUnitPrice)) {
-          return null
-        }
-
-        const weight = Number(fullFishWeight)
-        const price = Number(fullFishUnitPrice)
-
-        if (
-          !Number.isFinite(weight) ||
-          !Number.isFinite(price)
-        ) {
-          return null
-        }
-
-        return weight * price
-      }
-
-      // Priority 2: Number of Pieces × Unit Price
-      if (!hasValue(unitPrice) || !hasValue(numberOfPieces)) {
-        return null
-      }
-
-      const price = Number(unitPrice)
-      const pieces = Number(numberOfPieces)
-
-      if (
-        !Number.isFinite(price) ||
-        !Number.isFinite(pieces)
-      ) {
-        return null
-      }
-
-      return price * pieces
     },
 
     // Format amount

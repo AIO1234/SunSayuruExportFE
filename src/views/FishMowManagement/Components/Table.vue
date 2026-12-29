@@ -46,7 +46,7 @@
         empty-text="No Fish Mow records found"
         show-empty
       >
-        <template #cell(unit_price)="{ value }">
+        <template #cell(billed_price)="{ value }">
           {{ formatAmount(value) }}
         </template>
 
@@ -87,6 +87,7 @@
 </template>
 
 <script>
+import { billedPrice, billingColumn, productTotal } from './billing';
 import { BCard, BModal, BTable } from "bootstrap-vue";
 import fishMowApi from "@/Api/Modules/fishmow";
 import FishMowEdit from "./Edit.vue";
@@ -180,9 +181,10 @@ export default {
           label: "Number Of Pieces",
           sortable: true,
         },
+        billingColumn,
         {
-          key: "unit_price",
-          label: "Fish Mow Price",
+          key: "billed_price",
+          label: "Unit Price",
           sortable: true,
         },
         {
@@ -248,7 +250,8 @@ export default {
         if (requestId === this.orderRequestId) {
           this.orderProducts = records.map((product) => ({
             ...product,
-            total_cost: this.calculateTotalCost(product.unit_price, product.number_of_pieces),
+            billed_price: billedPrice(product),
+            total_cost: productTotal(product),
           }));
         }
       } catch (error) {
@@ -258,16 +261,6 @@ export default {
       } finally {
         if (requestId === this.orderRequestId) this.isOrderLoading = false;
       }
-    },
-
-    calculateTotalCost(price, pieces) {
-      const missingValue = [price, pieces].some(
-        (value) => value === null || value === undefined || value === ""
-      );
-      if (missingValue) return null;
-
-      const total = Number(price) * Number(pieces);
-      return Number.isFinite(total) ? total : null;
     },
 
     openEdit(order) {
