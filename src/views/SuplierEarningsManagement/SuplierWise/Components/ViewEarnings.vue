@@ -134,6 +134,46 @@
         </b-row>
       </div>
     </b-container>
+
+    <h2 class="pt-3 shipment_number">
+      {{ $route.params.suplier_name }}’s Fish Mow receiving
+    </h2>
+    <b-card class="mt-2">
+      <b-table
+        responsive="sm"
+        :items="fishMowOrders"
+        :fields="fishMowFields"
+        per-page="20"
+        :current-page="fishMowPage"
+        show-empty
+        empty-text="No Fish Mow orders found for this supplier."
+      >
+        <template #cell(invoice_no)="data">
+          {{ data.value || "—" }}
+        </template>
+        <template #cell(total_order_amount)="data">
+          {{ getPriceWithOutCurrency(data.value) }}
+        </template>
+      </b-table>
+      <b-pagination
+        v-if="fishMowOrders.length > 20"
+        v-model="fishMowPage"
+        :total-rows="fishMowOrders.length"
+        per-page="20"
+        align="right"
+        aria-label="Fish Mow orders"
+      />
+    </b-card>
+    <b-container class="mt-2">
+      <b-row>
+        <b-col lg="10" cols="6">
+          <span class="totaltext ml-1">Fish Mow total</span>
+        </b-col>
+        <b-col lg="2" cols="6" class="text-right">
+          <span class="totaltext">{{ getPrice(fishMowTotal) }}</span>
+        </b-col>
+      </b-row>
+    </b-container>
   </div>
 </template>
 <script>
@@ -186,6 +226,18 @@ export default {
   data() {
     return {
       currentPage: 1,
+      fishMowPage: 1,
+      fishMowOrders: [],
+      fishMowTotal: 0,
+      fishMowFields: [
+        { key: "invoice_no", label: "Invoice No", sortable: true },
+        {
+          key: "total_order_amount",
+          label: "Total Cost (Rs)",
+          sortable: true,
+          class: "text-right",
+        },
+      ],
       startdate: "",
       enddate: "",
       totalearnings: "",
@@ -237,8 +289,13 @@ export default {
       }
 
       const res = await reportApi.suplierViseSuplierShipmentEarnings(payload);
-      this.shipmentdetails = res.data.data.result_data;
-      this.totalearnings = res.data.data.result_amount;
+      const report = res.data.data;
+      this.currentPage = 1;
+      this.fishMowPage = 1;
+      this.shipmentdetails = report.result_data;
+      this.totalearnings = report.result_amount;
+      this.fishMowOrders = report.fish_mow_orders;
+      this.fishMowTotal = report.fish_mow_total;
       this.$vs.loading.close();
     },
 
@@ -246,6 +303,8 @@ export default {
       await this.suplierViseSuplierInnerDetails(true);
     },
     async clearSearch() {
+      this.startdate = "";
+      this.enddate = "";
       await this.suplierViseSuplierInnerDetails(false);
     },
   },
